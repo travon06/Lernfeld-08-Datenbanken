@@ -1,6 +1,6 @@
 [← Inhaltsverzeichnis](README.md)
 
-# 4 Tabellen verknüpfen
+# 6 Tabellen verknüpfen
 
 ## A4.1.4 Beziehungen und Regeln festlegen
 
@@ -185,7 +185,7 @@ mysql> SELECT constraint_name, table_name, referenced_table_name, update_rule, d
 5 rows in set (0.01 sec)
 ```
 
-**Testfälle:** Nach dem Laden der Daten aus [Kapitel 5](05%20Tabellen%20mit%20Daten%20füllen.md) haben wir jede Regel getestet, jeweils in einer Transaktion (`START TRANSACTION` bis `ROLLBACK`) und ohne die Fremdschlüsselprüfung auszuschalten. Die Tabelle gibt die Übersicht, darunter stehen alle Testfälle mit SQL und der echten Konsolenausgabe aus der Datei `/tmp/A4_1_4_tests.txt`.
+**Testfälle:** Nach dem Laden der Daten aus [Kapitel 7](07%20Tabellen%20mit%20Daten%20füllen.md) haben wir jede Regel getestet, jeweils in einer Transaktion (`START TRANSACTION` bis `ROLLBACK`) und ohne die Fremdschlüsselprüfung auszuschalten. Die Tabelle gibt die Übersicht, darunter stehen alle Testfälle mit SQL und der echten Konsolenausgabe aus der Datei `/tmp/A4_1_4_tests.txt`.
 
 | Regel | Erlaubter Fall | Unzulässiger Fall | Tatsächlich |
 | --- | --- | --- | --- |

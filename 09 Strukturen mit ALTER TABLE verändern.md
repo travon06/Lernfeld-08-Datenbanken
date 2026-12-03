@@ -1,6 +1,6 @@
 [← Inhaltsverzeichnis](README.md)
 
-# 6 Strukturen mit ALTER TABLE verändern
+# 9 Strukturen mit ALTER TABLE verändern
 
 `ALTER TABLE` verändert eine bestehende Tabelle, ohne sie neu anzulegen (DDL, wie `CREATE TABLE`).
 
@@ -8,7 +8,7 @@
 
 **Aufgabe:** Die Beziehungen zwischen den Tabellen nachträglich per `ALTER TABLE` als Fremdschlüssel ergänzen.
 
-**SQL-Statement** (Beispiel mit der ersten der fünf Regeln, alle fünf `ALTER TABLE`-Statements (`Artikel`, zweimal `Verkauf`, zweimal `Position`) stehen vollständig in [Kapitel 4](04%20Tabellen%20verknüpfen.md), die Datei liegt unter [sql/02_integritaet.sql](sql/02_integritaet.sql)):
+**SQL-Statement** (Beispiel mit der ersten der fünf Regeln, alle fünf `ALTER TABLE`-Statements (`Artikel`, zweimal `Verkauf`, zweimal `Position`) stehen vollständig in [Kapitel 6](06%20Tabellen%20verknüpfen.md), die Datei liegt unter [sql/02_integritaet.sql](sql/02_integritaet.sql)):
 
 ```sql
 ALTER TABLE Artikel
@@ -21,11 +21,11 @@ ALTER TABLE Artikel
 
 **Beschreibung:** Weil die Fremdschlüssel nicht schon in `CREATE TABLE` stehen, ist die Reihenfolge beim Anlegen egal, und Struktur und Integritätsregeln liegen in getrennten Dateien. `ADD CONSTRAINT` vergibt den Namen, `FOREIGN KEY ... REFERENCES` legt Spalte und Elterntabelle fest.
 
-**Ergebnis:** Fünf Mal `Query OK, 0 rows affected`, jeweils `Records: 0  Duplicates: 0  Warnings: 0`. Die echte Konsolenausgabe des `source`-Aufrufs, die gespeicherten Regeln und die Testfälle stehen in [Kapitel 4](04%20Tabellen%20verknüpfen.md).
+**Ergebnis:** Fünf Mal `Query OK, 0 rows affected`, jeweils `Records: 0  Duplicates: 0  Warnings: 0`. Die echte Konsolenausgabe des `source`-Aufrufs, die gespeicherten Regeln und die Testfälle stehen in [Kapitel 6](06%20Tabellen%20verknüpfen.md).
 
 ## Z4.1 Spalte hinzufügen
 
-Die folgenden Änderungen stehen in [sql/04_alter.sql](sql/04_alter.sql) und laufen nach den Skripten 01 bis 03. Ausgeführt mit `mysql -t -vvv < 04_alter.sql` gegen `lf8` (MySQL 8.4.13), die Ausgaben sind gekürzt.
+Die folgenden Änderungen stehen in [sql/04_alter.sql](sql/04_alter.sql) und laufen nach den Skripten 01 bis 03. Ausgeführt am 03.12.2026 in einem frischen Testcontainer (MySQL 8.4.11) nach 01 bis 03, mit `mysql -t -vvv < 04_alter.sql` gegen `lf8`, die Ausgaben sind gekürzt.
 
 **Aufgabe:** Kunden sollen optional eine E-Mail-Adresse haben.
 
@@ -85,7 +85,7 @@ ALTER TABLE Kunde MODIFY COLUMN surname VARCHAR(5) NOT NULL;
 ERROR 1265 (01000): Data truncated for column 'surname' at row 1
 ```
 
-Der Nachname `Blotzek` hat sieben Zeichen, die Tabelle blieb unverändert. Am 03.12.2026 haben wir den Fall noch einmal mit Protokoll wiederholt ([protokolle/Z4_1_fehlerfaelle_2026-12-03.txt](protokolle/Z4_1_fehlerfaelle_2026-12-03.txt)): gleiche Meldung, und `SHOW COLUMNS FROM Kunde LIKE 'surname'` zeigt danach weiterhin `varchar(50)`.
+Der Nachname `Blotzek` hat sieben Zeichen, die Tabelle blieb unverändert. Am 03.12.2026 haben wir den Fall noch einmal wiederholt: gleiche Meldung, und `SHOW COLUMNS FROM Kunde LIKE 'surname'` zeigt danach weiterhin `varchar(50)`.
 
 ## Z4.1 Spalte mit Standardwert
 
@@ -126,7 +126,7 @@ SHOW CREATE TABLE Artikel;
 **Ergebnis:**
 
 ```text
-Query OK, 11 rows affected (0.14 sec)
+Query OK, 11 rows affected (0.11 sec)
 Records: 11  Duplicates: 0  Warnings: 0
 
 Query OK, 0 rows affected (0.04 sec)
@@ -151,7 +151,7 @@ INSERT INTO Artikel (manufacturer_id, article, unit_price) VALUES (1, 'Fehlpreis
 ERROR 3819 (HY000): Check constraint 'chk_artikel_preis' is violated.
 ```
 
-Die Regel greift, der Artikel wurde nicht gespeichert (weiterhin 11 Artikel). In der protokollierten Wiederholung am 03.12.2026 auf dem ersten Aufbau (gleiche Datei wie oben) kam dieselbe Meldung, die Artikelzahl blieb dort bei 10, danach haben wir die Testregel mit `DROP CHECK` wieder entfernt. Den kompletten Lauf von `04_alter.sql` an diesem Tag enthält [protokolle/Z4_1_04_alter_2026-12-03.txt](protokolle/Z4_1_04_alter_2026-12-03.txt).
+Die Regel greift, der Artikel wurde nicht gespeichert (weiterhin 11 Artikel). In der Wiederholung am 03.12.2026 auf dem ersten Aufbau kam dieselbe Meldung, die Artikelzahl blieb dort bei 10, danach haben wir die Testregel mit `DROP CHECK` wieder entfernt.
 
 ## Z4.1 Änderungen zurückbauen
 
@@ -173,12 +173,12 @@ SHOW CREATE TABLE Artikel;
 
 ```text
 Query OK, 0 rows affected (0.01 sec)
-Query OK, 0 rows affected (0.03 sec)
-Query OK, 0 rows affected (0.03 sec)
+Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.02 sec)
 Query OK, 0 rows affected (0.03 sec)
 ```
 
-**Soll-Stand:** Nach dem Zurückbauen muss `Artikel` wieder so aussehen wie nach `01_struktur.sql` und `02_integritaet.sql`. Das ist der Stand, den `SHOW CREATE TABLE Artikel` in [Kapitel 4](04%20Tabellen%20verknüpfen.md) gezeigt hat (aus dem Protokoll `/tmp/A4_1_4.txt` vom ersten Aufbau mit 8.4.11, vor den Daten und vor allen Z4.1-Änderungen):
+**Soll-Stand:** Nach dem Zurückbauen muss `Artikel` wieder so aussehen wie nach `01_struktur.sql` und `02_integritaet.sql`. Das ist der Stand, den `SHOW CREATE TABLE Artikel` in [Kapitel 6](06%20Tabellen%20verknüpfen.md) gezeigt hat (aus dem Protokoll `/tmp/A4_1_4.txt` vom ersten Aufbau mit 8.4.11, vor den Daten und vor allen Z4.1-Änderungen):
 
 ```text
 mysql> SHOW CREATE TABLE Artikel\G
@@ -198,7 +198,7 @@ Create Table: CREATE TABLE `Artikel` (
 
 **Nachweis:** Je ein `mysqldump --no-data` (ohne `AUTO_INCREMENT`-Zähler) vor und nach dem Skript, per `diff` verglichen, keine Unterschiede (je 99 Zeilen). Der Vergleich belegt, dass die gesamte Struktur nach dem Zurückbauen genau dem Soll-Stand entspricht, also auch `Artikel` ohne `stock`, ohne Index `idx_artikel_bezeichnung` und ohne `chk_artikel_preis`, und `Kunde` ohne `mail`. Das Skript lief außerdem ein zweites Mal fehlerfrei, ist also wiederholbar.
 
-**Wiederholung am 03.12.2026:** Zur Kontrolle haben wir `04_alter.sql` noch einmal auf dem ersten Aufbau (8.4.11) laufen lassen, mit `mysql -t -vvv lf8 < 04_alter.sql`. Alle Anweisungen liefen ohne Fehler. Dort gibt es nur 10 Artikel, weil wir in A4.2.3 den Testartikel B (ID 102) gelöscht haben, deshalb meldet der `CHECK` hier `10 rows affected`. Die Ausgabe von `SHOW CREATE TABLE Artikel` am Ende des Skripts (Tabellenrahmen weggelassen):
+**Wiederholung am 03.12.2026:** Zur Kontrolle haben wir `04_alter.sql` noch einmal auf dem ersten Aufbau (8.4.11) laufen lassen, mit `mysql -t -vvv lf8 < 04_alter.sql`. Alle Anweisungen liefen ohne Fehler. Dort gibt es nur 10 Artikel, weil wir in A4.2.3 (siehe [Kapitel 8](08%20Daten%20abfragen,%20ändern%20und%20Fehler%20analysieren.md)) den Testartikel B (ID 102) gelöscht haben, deshalb meldet der `CHECK` hier `10 rows affected`. Die Ausgabe von `SHOW CREATE TABLE Artikel` am Ende des Skripts (Tabellenrahmen weggelassen):
 
 ```text
 ALTER TABLE Kunde DROP COLUMN mail

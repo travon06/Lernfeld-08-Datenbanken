@@ -1,13 +1,14 @@
 [← Inhaltsverzeichnis](README.md)
 
-# 3 Tabellen erstellen
+# 5 Tabellen erstellen
 
 ## A4.1.2 Tabellen im SQL-Skript definieren
 
 **Aufgabe:** Für jede Tabelle des Modells `CREATE TABLE` mit Datentypen, NULL-Regeln und Primärschlüsseln in `01_struktur.sql` schreiben. Referenzierte Tabellen stehen vor den abhängigen.
 
 **Beschreibung:**
-- Es entstehen sechs Tabellen mit 27 Spalten (22 Attribute aus dem ER-Modell plus 5 Fremdschlüsselspalten, die Regeln dazu folgen in [Kapitel 4](04%20Tabellen%20verknüpfen.md)).
+
+- Es entstehen sechs Tabellen mit 27 Spalten (22 Attribute aus dem ER-Modell plus 5 Fremdschlüsselspalten, die Regeln dazu folgen in [Kapitel 6](06%20Tabellen%20verknüpfen.md)).
 - IDs sind `INT NOT NULL AUTO_INCREMENT`, Geldbeträge `DECIMAL(10,2)`, weil `FLOAT` Cent-Beträge nur binär annähert und Summen verfälschen würde. `birthdate` ist ein echtes `DATE`.
 - `plz` ist `VARCHAR(10)` und `street` `VARCHAR(100)`, beide NULL erlaubt. Die PLZ ist Text, damit führende Nullen und Auslandsformate möglich sind.
 - `Position` ist eine schwache Entität (gibt es nur als Teil eines Verkaufs), ihr Primärschlüssel besteht aus `sale_id` und `position_no`. `position_no` zählt pro Verkauf ab 1 und hat deshalb kein `AUTO_INCREMENT`.
@@ -75,7 +76,7 @@ CREATE TABLE Position (
 
 **Aufgabe:** Das Skript in der Konsole ausführen und prüfen, ob die Tabellen wie geplant angelegt wurden.
 
-**Beschreibung:** Der Clientbefehl `source` liest die Datei und führt alle Anweisungen aus. Beim ersten Versuch fand der Client die Datei nicht, weil wir sie mit falschem Pfad in den Container kopiert hatten (Clientfehler, kein Serverfehler). `SHOW TABLES` zeigte weiterhin `Empty set`, es war also nichts halb ausgeführt. Danach haben wir die Dateien neu kopiert und das Skript erneut gestartet. Beide Läufe stehen in der Protokolldatei `/tmp/A4_1_3.txt`. Im ersten lief der Client noch mit `latin1`, im zweiten mit `utf8mb4` (siehe [Kapitel 2](02%20Datenbank%20erstellen.md)).
+**Beschreibung:** Der Clientbefehl `source` liest die Datei und führt alle Anweisungen aus. Beim ersten Versuch fand der Client die Datei nicht, weil wir sie mit falschem Pfad in den Container kopiert hatten (Clientfehler, kein Serverfehler). `SHOW TABLES` zeigte weiterhin `Empty set`, es war also nichts halb ausgeführt. Danach haben wir die Dateien neu kopiert und das Skript erneut gestartet. Beide Läufe stehen in der Protokolldatei `/tmp/A4_1_3.txt`. Im ersten lief der Client noch mit `latin1`, im zweiten mit `utf8mb4` (siehe [Kapitel 4](04%20Datenbank%20erstellen.md)).
 
 **Erster Versuch (falscher Pfad, Client mit latin1):**
 

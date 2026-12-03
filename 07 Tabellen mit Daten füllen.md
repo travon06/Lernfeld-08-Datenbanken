@@ -1,12 +1,13 @@
 [← Inhaltsverzeichnis](README.md)
 
-# 5 Tabellen mit Daten füllen
+# 7 Tabellen mit Daten füllen
 
 ## A4.2.1 Testdaten planen und einfügen
 
 **Aufgabe:** Ein Skript mit `INSERT`-Anweisungen erstellen, das zuerst die Stammdaten und danach mindestens fünf eigene Artikel einfügt, es ausführen und die Datensätze prüfen.
 
 **Beschreibung:**
+
 - `03_testdaten.sql` enthält 9 Kunden, 7 Verkäufer, 5 Hersteller, 6 Artikel, 9 Verkäufe, 11 Positionen plus fünf eigene Testartikel (IDs ab 101, "Testartikel A" bis "E").
 - Die Reihenfolge folgt den Fremdschlüsseln: erst `Kunde`, `Verkaeufer`, `Hersteller`, dann `Artikel` und `Verkauf`, zuletzt `Position`. Andersherum käme Fehler 1452.
 - Die IDs vergeben wir selbst. Die Beispieldaten sind unverändert übernommen, auch die PLZ `2150` aus Espoo ohne ergänzte führende Null.

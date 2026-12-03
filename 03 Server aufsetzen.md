@@ -1,12 +1,13 @@
 [← Inhaltsverzeichnis](README.md)
 
-# 1 Server aufsetzen
+# 3 Server aufsetzen
 
 ## A3.1 Werkzeugentscheidung
 
 **Aufgabe:** Begründet entscheiden, mit welcher Umgebung wir arbeiten, und einen Einrichtungsplan festhalten.
 
 **Beschreibung:** Wir nutzen statt UniServer Zero oder XAMPP eine vorhandene Docker-Umgebung mit dem Image `mysql:8.4` (Container `lf8-mysql`, läuft über WSL). Gründe:
+
 - Reproduzierbar: Version, Zeichensatz, Port und Zugangsdaten stehen in einer Compose-Datei.
 - Kein Eingriff ins Windows-System, und es läuft nur der Datenbankserver, wie in A3.2 verlangt.
 - Echtes MySQL statt MariaDB (`mysql.user` statt `mysql.global_priv`).
@@ -47,7 +48,7 @@ Hinweis zur Sicherheit: Die Compose-Datei veröffentlicht den Port als `"3306:33
 
 **Aufgabe:** Den Server reproduzierbar einrichten und starten.
 
-**Beschreibung:** Die Compose-Datei ([vollständig unter sql/docker-compose.yml](sql/docker-compose.yml)) legt Image, Containername, Datenbank `lf8`, Benutzer `user`, Port, Zeichensatz (`utf8mb4`, Kollation `utf8mb4_unicode_ci`) und das Volume für die Daten fest. Das Volume sorgt dafür, dass die Daten einen Neustart überstehen. Am 02.12.2026 haben wir den Server neu aufgesetzt, weil der ursprüngliche Container samt Volume nicht mehr existierte.
+**Beschreibung:** Die Compose-Datei ([vollständig unter sql/docker-compose.yml](sql/docker-compose.yml)) legt Image, Containername, Datenbank `lf8`, Benutzer `user`, Port, Zeichensatz (`utf8mb4`, Kollation `utf8mb4_unicode_ci`) und das Volume für die Daten fest. Das Volume sorgt dafür, dass die Daten einen Neustart überstehen. Die Protokolle in A3.3 und A3.4 stammen vom ursprünglichen Container vom 20.10.2026 (ID `89ac8b0b849d`, MySQL 8.4.11).
 
 ```yaml
 services:
@@ -77,31 +78,36 @@ cd Datenbank
 wsl docker compose up -d
 ```
 
-**Ergebnis:**
+**Ergebnis:** Den Aufbau mit `docker compose up -d` haben wir am 03.12.2026 noch einmal echt ausgeführt. Damit der laufende Container `lf8-mysql` nicht berührt wird, haben wir dafür eine Kopie der Compose-Datei benutzt, in der nur der Containername (`lf8-mysql-test`), der Host-Port (`3307`) und der Volume-Name (`mysql-data-test`) geändert sind, dazu den Projektnamen `lf8test` (`-p lf8test`). Das Image war lokal schon vorhanden, deshalb gibt es keine `Pulled`-Zeile. Die Protokolle in A3.3 und A3.4 stammen weiterhin vom Oktober-Container.
 
 ```text
-$ wsl docker compose up -d
- Image mysql:8.4 Pulled
- Network datenbank_default Created
- Volume datenbank_mysql-data Created
- Container lf8-mysql Created
- Container lf8-mysql Started
+$ wsl docker compose -p lf8test -f <Kopie> up -d
+ Network lf8test_default  Creating
+ Network lf8test_default  Created
+ Volume "lf8test_mysql-data-test"  Creating
+ Volume "lf8test_mysql-data-test"  Created
+ Container lf8-mysql-test  Creating
+ Container lf8-mysql-test  Created
+ Container lf8-mysql-test  Starting
+ Container lf8-mysql-test  Started
 ```
 
-Kontrolle nach dem Neuaufbau (für diesen Neuaufbau gibt es kein tee-Protokoll, die Werte stehen deshalb als Tabelle):
+Kontrolle des Testaufbaus (für diesen Aufbau gibt es kein tee-Protokoll, die Werte stehen deshalb als Tabelle):
 
 | Prüfung | SQL/Befehl | Ergebnis |
 | --- | --- | --- |
-| Docker | `wsl docker version --format 'Client {{.Client.Version}} / Server {{.Server.Version}}'` | `Client 29.1.3 / Server 29.1.3` |
-| Compose | `wsl docker compose version` | `Docker Compose version v5.0.0` |
-| Container | `wsl docker ps --format '{{.Names}} {{.Status}} {{.Ports}}'` | `lf8-mysql Up ... 0.0.0.0:3306->3306/tcp` |
-| Neustartverhalten | `docker inspect lf8-mysql --format '{{.HostConfig.RestartPolicy.Name}}'` | `unless-stopped` |
-| Serverversion | `SELECT VERSION();` | `8.4.13` |
+| Docker | `wsl docker version --format 'Client {{.Client.Version}} / Server {{.Server.Version}}'` | `Client 28.3.3 / Server 28.3.3` |
+| Compose | `wsl docker compose version` | `Docker Compose version v2.39.1` |
+| Container | `wsl docker ps --filter name=lf8-mysql-test --format '{{.Names}} {{.Status}} {{.Ports}}'` | `lf8-mysql-test Up 12 seconds 33060/tcp, 0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp` |
+| Neustartverhalten | `docker inspect lf8-mysql-test --format '{{.HostConfig.RestartPolicy.Name}}'` | `unless-stopped` |
+| Serverversion | `SELECT VERSION();` | `8.4.11` |
 | Servervorgaben | `SELECT @@datadir, @@lower_case_table_names, @@port, @@character_set_server, @@collation_server;` | `/var/lib/mysql/`, `0`, `3306`, `utf8mb4`, `utf8mb4_unicode_ci` |
-| Fehler im Log | `docker logs lf8-mysql`, nach `[ERROR]` durchsucht | keine Treffer |
+| Fehler im Log | `docker logs lf8-mysql-test`, nach `[ERROR]` durchsucht | 0 Treffer |
 | Konten | `SELECT user, host FROM mysql.user;` | `root`@`%`, `root`@`localhost`, `user`@`%` plus die drei Systemkonten `mysql.infoschema`, `mysql.session`, `mysql.sys`, keine Übungskonten |
 
-Die Kontenliste entspricht damit der Ausgangsliste, die [Kapitel 7](07%20Nutzer%20anlegen%20und%20berechtigen.md) vor dem Anlegen der Übungskonten zeigt (sechs Konten).
+Der Port im Container ist weiterhin 3306 (`@@port`), nur der Host-Port der Kopie ist 3307. Danach haben wir den Testaufbau mit `docker compose -p lf8test down -v` entfernt. Das löscht nur den Testcontainer, sein Netzwerk und sein Volume `lf8test_mysql-data-test`. Der Container `lf8-mysql` und das Volume `datenbank_mysql-data` sind unverändert.
+
+Die Kontenliste entspricht damit der Ausgangsliste, die [Kapitel 10](10%20Nutzer%20anlegen%20und%20berechtigen.md) vor dem Anlegen der Übungskonten zeigt (sechs Konten).
 
 Wichtig für später: `lower_case_table_names` ist 0, Tabellennamen sind unter Linux also case-sensitive (`Kunde`, nicht `kunde`).
 
@@ -166,15 +172,16 @@ mysql> notee
 ```
 
 **Auswertung:**
+
 - MySQL Community Server 8.4.11 auf Linux (im Container), kein MariaDB. Port 3306 passt zum Compose-Mapping, `host` ist die Container-ID. Vom Windows-Host aus meldete `Test-NetConnection localhost -Port 3306` `TcpTestSucceeded : True`.
 - `lf8` war schon da (aus `MYSQL_DATABASE`), `db_probe` ist am Ende wieder weg.
-- Auffällig: `db_probe` hat die Kollation `utf8mb4_0900_ai_ci`, nicht die Servervorgabe `utf8mb4_unicode_ci`. Wer nur den Zeichensatz nennt, bekommt die Standard-Kollation dieses Zeichensatzes. Deshalb nennen wir die Kollation bei `lf8` ausdrücklich (siehe [Kapitel 2](02%20Datenbank%20erstellen.md)).
+- Auffällig: `db_probe` hat die Kollation `utf8mb4_0900_ai_ci`, nicht die Servervorgabe `utf8mb4_unicode_ci`. Wer nur den Zeichensatz nennt, bekommt die Standard-Kollation dieses Zeichensatzes. Deshalb nennen wir die Kollation bei `lf8` ausdrücklich (siehe [Kapitel 4](04%20Datenbank%20erstellen.md)).
 
 ## A3.4 Start und Stopp testen
 
 **Aufgabe:** Den Server kontrolliert beenden, prüfen, dass keine Verbindung mehr möglich ist, und wieder starten.
 
-**Beschreibung:** Bei Docker ist `mysqld` der Hauptprozess des Containers. `SHUTDOWN;` beendet ihn, danach startet `unless-stopped` den Container sofort neu. Deshalb testen wir `SHUTDOWN;` und `docker stop`. Damit wir zeigen können, dass Daten den Stopp überstehen, legen wir vorher die Testdatenbank `db_neustart` an (`lf8` bleibt unberührt). Die Zahlen und Ausgaben stammen vom ersten Aufbau (8.4.11), das Blatt verlangt `SELECT VERSION()` nach dem Neustart, es steht in Teil 2 und Teil 3.
+**Beschreibung:** Bei Docker ist `mysqld` der Hauptprozess des Containers. `SHUTDOWN;` beendet ihn, danach startet `unless-stopped` den Container sofort neu. Deshalb testen wir `SHUTDOWN;` und `docker stop`. Damit wir zeigen können, dass Daten den Stopp überstehen, legen wir vorher die Testdatenbank `db_neustart` an (`lf8` bleibt unberührt). Die Zahlen und Ausgaben stammen vom ersten Aufbau (8.4.11), das Blatt verlangt `SELECT VERSION()` nach dem Neustart, es steht in Teil 2 und Teil 4.
 
 **Teil 1: SHUTDOWN**
 
