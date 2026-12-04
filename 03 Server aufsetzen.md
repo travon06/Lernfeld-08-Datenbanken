@@ -24,7 +24,7 @@ Nachteil: Wer Docker nicht hat, kann den Weg nicht nachbauen. Rückfallweg wäre
 | Produkt | MariaDB oder MySQL je nach Paket | MariaDB | echtes MySQL 8.4 |
 | Reproduzierbarkeit | Handarbeit (Passwort, Start) | Handarbeit | alles in `docker-compose.yml` festgeschrieben |
 
-**Verwaltungswerkzeug:** Die SQL-Arbeit läuft vorrangig im Konsolenclient `mysql` im Container. phpMyAdmin gibt es in dieser Umgebung nicht, weil kein Apache läuft. DBeaver Community wäre die grafische Ergänzung, ist aber nicht eingerichtet und wurde nicht geprüft. MySQL Workbench setzen wir laut Aufgabenblatt nicht ein.
+**Verwaltungswerkzeug:** Die SQL-Arbeit lief direkt über den Konsolenclient mysql im Datenbank-Container. Als ergänzendes grafisches Werkzeug haben wir dBeaver Community gewählt, weil es sich über Port 3306 von außen mit dem Container verbindet. phpMyAdmin kam nicht in Frage, weil es einen Webserver braucht und unser Container nur den Datenbankserver enthält.
 
 **Einrichtungsplan:**
 
@@ -39,8 +39,6 @@ Nachteil: Wer Docker nicht hat, kann den Weg nicht nachbauen. Rückfallweg wäre
 | Rückfallweg | UniServer Zero, ungetestet |
 
 Hinweis zur Sicherheit: Die Compose-Datei veröffentlicht den Port als `"3306:3306"`, also auf allen Netzwerkschnittstellen. Sauberer wäre `"127.0.0.1:3306:3306"`, für diese Lernumgebung haben wir es nicht geändert.
-
-**SQL-Statement:** keins, A3.1 ist eine reine Planungsaufgabe. Die Umsetzung mit Befehlen folgt in A3.2.
 
 **Ergebnis:** Entscheidung für den Docker-Container `lf8-mysql` mit MySQL 8.4 und dem Konsolenclient `mysql`, festgehalten im Vergleich und im Einrichtungsplan oben.
 

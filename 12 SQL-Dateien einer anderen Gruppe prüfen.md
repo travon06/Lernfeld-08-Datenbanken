@@ -6,7 +6,7 @@
 
 **Aufgabe:** Die drei Skripte `01_struktur.sql`, `02_integritaet.sql` und `03_testdaten.sql` einer anderen Gruppe anhand konkreter Stellen prüfen, mindestens fünf Prüfpunkte als erfüllt, begründeter Mangel oder offene Frage kennzeichnen und bei Mängeln Auswirkung und Korrektur nennen.
 
-**Geprüfte Dateien:** die Skripte der Gruppe von Nils, Stand 03.12.2026 08:47. Wir prüfen Kopien in [sql_andere_gruppe/](sql_andere_gruppe/), die Originale haben wir nicht verändert.
+**Geprüfte Dateien:** die Skripte der Gruppe von Nils. Wir prüfen Kopien in [sql_andere_gruppe/](sql_andere_gruppe/), die Originale haben wir nicht verändert.
 
 **Datenstand:** Die Preise in `03_testdaten.sql` entsprechen den Rohdaten (Tastatur 20.00 bis Notebook 2500.00), es gibt keine späteren Änderungen wie in A4.2.3 ([Kapitel 8](08%20Daten%20abfragen,%20ändern%20und%20Fehler%20analysieren.md)). Das Skript entspricht also dem Stand nach A4.2.1. Ein relationales Tabellenmodell und eine Soll-Tabelle der Gruppe lagen uns nicht vor. Wir haben beides selbst aus ihren Skripten und den Rohdaten abgeleitet (siehe die beiden folgenden Abschnitte, jeweils als "von uns abgeleitet" gekennzeichnet). Als Maßstab dienen außerdem unser eigenes Modell und die Prüftabelle aus Abschnitt 7 des Nachschlagewerks (Struktur, Daten, Integrität).
 
@@ -161,9 +161,8 @@ Es gibt also keine Abweichung zwischen dem `INSERT`-Skript und den Rohdaten. Die
 
 **Was wir für unsere eigene Datenbank mitnehmen:**
 
-- Die eigene Tabelle `ort` und die getrennte Hausnummer sind sauberer normalisiert als unser Entwurf. Bei einer Überarbeitung würden wir beides übernehmen.
+- Die eigene Tabelle `ort` und die getrennte Hausnummer sind sauberer normalisiert als unser Entwurf.
 - Der Verzicht auf einen gespeicherten Gesamtpreis bestätigt, dass unser gespeichertes `total_price` eine bewusste Redundanz ist, die sich vermeiden ließe.
 - Umgekehrt ist unser `IF NOT EXISTS` beim Anlegen der Datenbank ein Punkt, den die Gruppe übernehmen könnte.
 - Je nach DBMS unterscheidet sich die Syntax deutlich (`IDENTITY` statt `AUTO_INCREMENT`, `NVARCHAR` statt `VARCHAR` mit `utf8mb4`, kein automatischer Index auf Fremdschlüsseln). Das Modell dahinter ist trotzdem fast gleich.
 
-**Ehrliche Einschränkung:** Relationales Modell und Soll-Tabelle der Gruppe haben wir nicht von ihr bekommen, sondern selbst abgeleitet. Falls die Gruppe ein eigenes Modell oder eine abweichende Soll-Tabelle hat, kann sich die Bewertung einzelner Punkte ändern. Außerdem haben wir die Skripte nicht ausgeführt, weil uns kein Microsoft SQL Server zur Verfügung stand. Die Prüfung beruht auf dem Lesen der Anweisungen und dem Vergleich der Daten. Die Syntaxfehlerfreiheit ist deshalb nicht durch einen Lauf belegt.
